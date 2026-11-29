@@ -2,6 +2,14 @@
 {% block conteudo %}
 <h1 class="ft-page-title">Transações</h1>
 <p class="muted mb-6">Movimentações efetivadas e pendentes. Pendentes ainda não entram no saldo.</p>
+{% if mes or categoria_filtro %}
+<div class="ft-card pa-4 mb-4 d-flex align-center gap-3 flex-wrap">
+    <span>Filtro:</span>
+    {% if mes %}<span class="ft-badge">{{ mes|mes_nome }}</span>{% endif %}
+    {% if categoria_filtro %}<span class="ft-badge" style="border-left: 3px solid {{ categoria_filtro.cor }}">{{ categoria_filtro.nome }}</span>{% endif %}
+    <a href="{{ url_for('transacoes') }}" style="margin-left:auto">Limpar filtro</a>
+</div>
+{% endif %}
 
 <div class="ft-row">
     <div class="ft-col-8">

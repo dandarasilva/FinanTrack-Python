@@ -100,9 +100,17 @@ def criar_app(loja: dados.Loja | None = None) -> Flask:
     @exige_login
     def transacoes():
         loja = _loja()
-        lista = sorted(loja.transacoes, key=lambda t: t.data, reverse=True)
+        mes = _mes_da_url()
+        base = loja.transacoes_do_mes(mes) if mes else list(loja.transacoes)
+        categoria_filtro = None
+        categoria_id = request.args.get("categoria", type=int)
+        if categoria_id:
+            categoria_filtro = next((c for c in loja.categorias if c.id == categoria_id), None)
+            base = [t for t in base if t.categoria_id == categoria_id]
+        lista = sorted(base, key=lambda t: t.data, reverse=True)
         return render_template("transacoes.html", titulo="Transações", transacoes=lista, loja=loja,
-                               hoje_iso=date.today().isoformat())
+                               hoje_iso=date.today().isoformat(), mes=mes,
+                               categoria_filtro=categoria_filtro)
 
     @app.get("/orcamentos")
     @exige_login

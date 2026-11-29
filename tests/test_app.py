@@ -153,3 +153,20 @@ def test_paginas_de_edicao_renderizam(client):
     entrar(client)
     assert client.get("/transacoes").status_code == 200
     assert client.get("/orcamentos?mes=2026-11").status_code == 200
+
+
+def test_dashboard_liga_categorias_e_movimentacoes(client):
+    entrar(client)
+    html = client.get("/").data.decode()
+    assert "/transacoes?mes=" in html and "&amp;categoria=" in html
+    assert "/transacoes#editar-" in html
+
+
+def test_filtro_de_categoria_e_mes_nas_transacoes(loja, client):
+    entrar(client)
+    html = client.get("/transacoes?mes=2026-11&categoria=3").data.decode()
+    assert "Limpar filtro" in html
+    moradia = [t for t in loja.transacoes_do_mes(date(2026, 11, 1)) if t.categoria_id == 3]
+    assert moradia and all(t.categoria_id == 3 for t in moradia)
+    assert "Aluguel do apartamento" in html
+    assert "Mercado do mês" not in html

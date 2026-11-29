@@ -34,11 +34,11 @@
         <h2 class="ft-section-title">Gastos por categoria</h2>
         {% if gastos %}
             {% for categoria, valor, percentual in gastos %}
-            <div class="ft-bar-row">
+            <a class="ft-bar-row" href="{{ url_for('transacoes', mes=mes.strftime('%Y-%m'), categoria=categoria.id) }}" style="text-decoration:none; color:inherit" title="Ver as transações de {{ categoria.nome }} neste mês">
                 <span class="ft-bar-name" title="{{ categoria.nome }}">{{ categoria.nome }}</span>
                 <div class="ft-progress"><span style="width: {{ percentual }}%; background: {{ categoria.cor }}"></span></div>
                 <span class="ft-bar-value">{{ valor|moeda }} <span class="muted">({{ percentual }}%)</span></span>
-            </div>
+            </a>
             {% endfor %}
         {% else %}
             <p class="muted">Nenhuma despesa efetivada neste mês.</p>
@@ -78,7 +78,7 @@
             {% set receita = loja.categoria(t.categoria_id).tipo == 'receita' %}
             <tr>
                 <td data-label="Data">{{ t.data|data }}</td>
-                <td data-label="Descrição">{{ t.descricao }} {% if not t.efetivada %}<span class="ft-badge">pendente</span>{% endif %}</td>
+                <td data-label="Descrição"><a href="{{ url_for('transacoes') }}#editar-{{ t.id }}" style="color:inherit">{{ t.descricao }}</a> {% if not t.efetivada %}<span class="ft-badge">pendente</span>{% endif %}</td>
                 <td data-label="Categoria"><span class="ft-badge">{{ loja.categoria(t.categoria_id).nome }}</span></td>
                 <td class="num" data-label="Valor" style="color: {{ 'var(--mud-palette-success)' if receita else 'var(--mud-palette-error)' }}">
                     {{ '+' if receita else '-' }}{{ t.valor|moeda }}
