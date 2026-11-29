@@ -291,7 +291,10 @@ centralizado("Dandara Pereira da Silva", depois=2)
 centralizado("RA 5829976", depois=2)
 centralizado("Repositório do código-fonte: https://github.com/dandarasilva/FinanTrack-Python", depois=2)
 centralizado("Demonstração online: https://finantrack-vi7z.onrender.com/login", depois=2)
-for _ in range(6):
+centralizado("")
+centralizado("VÍDEO DE APRESENTAÇÃO DO PROJETO (assista aqui):", negrito=True, depois=2)
+centralizado("https://drive.google.com/file/d/1nTFUWbQaI2leLVUy0YesWi4FmqzrO8Ny/view?usp=drive_link", tamanho=10, negrito=True, depois=2)
+for _ in range(4):
     centralizado("")
 centralizado("São Paulo", depois=2)
 centralizado("2026", depois=0)
@@ -837,6 +840,11 @@ p(
     "pendente, alterar o limite mensal de gasto de cada categoria de despesa e clicar em uma categoria do painel para ver "
     "apenas as movimentações dela. Na versão publicada, as alterações ficam salvas enquanto a aplicação estiver em execução."
 )
+p(
+    "Um vídeo de apresentação do projeto, com a demonstração das telas e a explicação das regras de negócio, está disponível em "
+    "https://drive.google.com/file/d/1nTFUWbQaI2leLVUy0YesWi4FmqzrO8Ny/view?usp=drive_link. Recomenda-se assisti-lo antes "
+    "de testar a demonstração, pois ele mostra o fluxo completo das telas."
+)
 
 # ---------------------------------------------------------------- 7 resultados
 
@@ -938,6 +946,84 @@ p(
     "e dos relatórios; e a inclusão de testes de interface, para verificar as telas automaticamente."
 )
 
+# ---------------------------------------------------------------- modelo de pôster (antes das referências)
+
+def poster(blocos):
+    """Monta o modelo de pôster em uma tabela de uma coluna, com caixas no estilo do modelo da Unisa."""
+    tab = doc.add_table(rows=0, cols=1)
+    tab.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tab.autofit = False
+    total = len(blocos)
+    for indice, (tipo, texto) in enumerate(blocos):
+        celula = tab.add_row().cells[0]
+        celula.width = Cm(16)
+        par = celula.paragraphs[0]
+        par.paragraph_format.first_line_indent = Cm(0)
+        par.paragraph_format.line_spacing = 1.0
+        par.paragraph_format.space_before = Pt(3)
+        par.paragraph_format.space_after = Pt(3)
+        if tipo == "titulo":
+            par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            texto_com_formatacao(par, "**" + texto + "**", tamanho=12)
+        elif tipo == "info":
+            par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            texto_com_formatacao(par, texto, tamanho=9)
+        elif tipo == "cab":
+            par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            texto_com_formatacao(par, "**" + texto + "**", tamanho=10)
+        elif tipo == "ref":
+            par.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            texto_com_formatacao(par, texto, tamanho=8.5)
+        else:
+            par.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            texto_com_formatacao(par, texto, tamanho=9)
+        lados = ["left", "right"]
+        if tipo == "cab":
+            lados += ["top", "bottom"]
+        if indice == 0:
+            lados.append("top")
+        if indice == total - 1:
+            lados.append("bottom")
+        borda(celula, lados)
+    doc.add_paragraph().paragraph_format.space_after = Pt(0)
+
+
+quebra()
+h1("MODELO DE PÔSTER")
+poster([
+    ("titulo", "FinanTrack: programa de finanças pessoais em Python, com identificação de lógica de programação e estruturas de dados"),
+    ("info", "**Aluno:** Dandara Pereira da Silva (RA 5829976)"),
+    ("info", "**Orientador:** Prof. Patrick Araújo"),
+    ("info", "**Curso:** Engenharia de Software (EAD)"),
+    ("info", "**Universidade:** Universidade Santo Amaro (UNISA), Campus Santo Amaro"),
+    ("info", "**Cidade:** São Paulo – SP"),
+    ("info", "**Código-fonte:** https://github.com/dandarasilva/FinanTrack-Python"),
+    ("info", "**Demonstração:** https://finantrack-vi7z.onrender.com/login"),
+    ("info", "**Vídeo:** https://drive.google.com/file/d/1nTFUWbQaI2leLVUy0YesWi4FmqzrO8Ny/view?usp=drive_link"),
+    ("cab", "INTRODUÇÃO"),
+    ("txt", "O FinanTrack é uma aplicação web de controle financeiro pessoal. Ele foi portado do projeto original, feito em Java e C#, "
+            "para Python com Flask, reaproveitando o design do frontend. O trabalho identifica a lógica de programação e as estruturas "
+            "de dados usadas, como divisão de parcelas, cálculo de faturas e classificação de orçamentos."),
+    ("cab", "OBJETIVO"),
+    ("txt", "Desenvolver um programa em Python que reproduza as regras de negócio do projeto original, com testes automatizados "
+            "(56 testes, sendo 38 de regras e 18 de rotas) e documentação do código."),
+    ("cab", "METODOLOGIA"),
+    ("txt", "As regras puras ficaram em um módulo sem dependência de Flask, os modelos são dataclasses e os dados ficam em um "
+            "repositório em memória. As telas são Jinja2 e os valores de demonstração, com dados fictícios do personagem Rômulo de "
+            "Araújo Silva, foram conferidos manualmente."),
+    ("cab", "RESULTADO E DISCUSSÃO"),
+    ("txt", "No painel de novembro de 2026, o saldo foi de R$ 4.030,55, as receitas somaram R$ 2.650,00 e as despesas R$ 2.423,00. "
+            "O orçamento de lazer foi excedido (R$ 279,90 contra R$ 200,00), o que mostra que a classificação em três estados "
+            "funciona. O limite em uso do cartão foi de R$ 5.350,00, equivalente a 66,87%."),
+    ("cab", "CONCLUSÃO"),
+    ("txt", "O programa atende às regras definidas e serve de base para evoluções, como persistência em banco de dados e "
+            "autenticação real. A demonstração online e o vídeo de apresentação permitem verificar o funcionamento."),
+    ("cab", "REFERÊNCIAS"),
+    ("ref", "CORMEN, Thomas H. *et al.* **Algoritmos: teoria e prática.** 3. ed. Rio de Janeiro: Elsevier, 2012."),
+    ("ref", "FOWLER, Martin. **Patterns of enterprise application architecture.** Boston: Addison-Wesley, 2002."),
+    ("ref", "PALLETS. **Flask documentation.** [S. l.]: Pallets, [s.d.]. Disponível em: https://flask.palletsprojects.com/."),
+])
+
 # ---------------------------------------------------------------- referências
 
 quebra()
@@ -976,6 +1062,16 @@ tabela(
     [6.0, 10.0],
 )
 p_simples("Fonte: dados do próprio projeto.", tamanho=10)
+
+# ---------------------------------------------------------------- último anexo (formulário da biblioteca, enviado pela autora)
+
+quebra()
+par = doc.add_paragraph()
+par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+par.paragraph_format.first_line_indent = Cm(0)
+par.paragraph_format.line_spacing = 1.0
+par.add_run().add_picture(os.path.join(os.path.dirname(os.path.abspath(__file__)), "anexo_formulario_biblioteca.png"),
+                          width=Cm(16))
 
 doc.save(SAIDA)
 print("Relatório gerado em:", SAIDA)
