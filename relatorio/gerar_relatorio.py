@@ -555,6 +555,10 @@ p(
     "evita que um equipamento comprado a prazo surpreenda o caixa em um mês posterior."
 )
 p(
+    "O programa foi apresentado ao comércio selecionado, e os responsáveis gostaram muito da ideia, o que reforça a "
+    "relevância da proposta para o público-alvo."
+)
+p(
     "Os dados usados na demonstração não são do comércio. Eles pertencem a um personagem fictício e tratam de finanças pessoais, "
     "por isso as categorias atuais precisariam ser trocadas por categorias do negócio, como insumos e embalagens. Para o uso real, "
     "também faltam recursos que não fazem parte desta versão: controle de estoque, emissão de documentos fiscais, integração com "
