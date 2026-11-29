@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![Tests](https://img.shields.io/badge/testes-48%20passando-brightgreen)](#testes)
+[![Tests](https://img.shields.io/badge/testes-56%20passando-brightgreen)](#testes)
 
 Aplicação web de controle financeiro pessoal implementada em Python com Flask. Porta para Python
 o backend do FinanTrack original (C#/Java) e reaproveita o frontend original (cores, tipografia,
@@ -11,8 +11,8 @@ layout de menu e cartões), com foco em regras de negócio testáveis e separada
 ## Funcionalidades
 
 - **Dashboard** com resumo do mês e variação em relação ao período anterior
-- **Transações** com listagem e filtro por mês de referência
-- **Orçamentos** com estado por categoria (dentro do limite, em alerta ou estourado) e percentual consumido
+- **Transações** com listagem, criação, edição e exclusão; cada uma pode ser marcada como efetivada ou pendente, e a lista pode ser filtrada por mês e por categoria (inclusive a partir de um clique no painel)
+- **Orçamentos** com estado por categoria (dentro do limite, em alerta ou estourado), percentual consumido e alteração do limite mensal de cada categoria de despesa
 - **Cartões de crédito** com limite, limite em uso, datas de fechamento e vencimento de fatura
 - **Compras parceladas**, com divisão automática das parcelas por mês de fatura
 - **Pagamento de fatura** que atualiza o limite disponível do cartão
@@ -80,6 +80,9 @@ $env:PORT = "8000"; python app.py
 
 ## Demonstração online
 
+Versão publicada, pronta para uso: **https://finantrack-vi7z.onrender.com/login**. Para entrar, basta
+digitar qualquer e-mail e qualquer senha. A primeira abertura pode demorar um pouco mais.
+
 A aplicação pode ser publicada no [Render](https://render.com) (plano gratuito) a partir do
 arquivo `render.yaml`, sem configuração manual:
 
@@ -98,7 +101,8 @@ pytest
 ```
 
 A suíte cobre as regras de negócio (`test_logica.py`) e o comportamento das rotas, incluindo
-autenticação e operações de compra e pagamento (`test_app.py`). Resultado atual: **48 testes passando**.
+autenticação, operações de compra e pagamento, edição de transações e limites (`test_app.py`).
+Resultado atual: **56 testes passando** (38 de regras e 18 de rotas).
 
 ## Correspondência com o projeto original
 

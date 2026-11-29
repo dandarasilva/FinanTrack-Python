@@ -289,7 +289,8 @@ for _ in range(5):
     centralizado("")
 centralizado("Dandara Pereira da Silva", depois=2)
 centralizado("RA 5829976", depois=2)
-centralizado("Repositório do código-fonte: [inserir link do GitHub]", depois=2)
+centralizado("Repositório do código-fonte: https://github.com/dandarasilva/FinanTrack-Python", depois=2)
+centralizado("Demonstração online: https://finantrack-vi7z.onrender.com/login", depois=2)
 for _ in range(6):
     centralizado("")
 centralizado("São Paulo", depois=2)
@@ -328,7 +329,7 @@ p_simples(
     "análise, foi construída uma versão em Python com o framework Flask. Ela reaproveita o design do frontend original "
     "e implementa as regras de negócio mais representativas: divisão de compras parceladas em centavos exatos, cálculo "
     "das datas de fatura de cartão de crédito, limite em uso, estado de orçamento e indicadores do painel inicial. Os "
-    "valores monetários são tratados com aritmética decimal exata. O programa possui 48 testes automatizados, que passam, "
+    "valores monetários são tratados com aritmética decimal exata. O programa possui 56 testes automatizados, que passam,"
     "e é executado com um único comando. Para a demonstração, os dados são fictícios e pertencem a um personagem fictício, Rômulo. "
     "Conclui-se que a escolha de estruturas de dados adequadas e a separação entre regras e interface tornam o código "
     "testável e de fácil manutenção, e que a versão reduzida atende ao objetivo de demonstrar a lógica do sistema, "
@@ -344,7 +345,7 @@ p_simples(
     "Python version was built with the Flask framework. It reuses the design of the original frontend and implements the "
     "most representative business rules: splitting installment purchases into exact cents, calculating credit card "
     "invoice dates, computing the credit limit in use, classifying budget status and computing the dashboard indicators. "
-    "Monetary values are handled with exact decimal arithmetic. The program has 48 automated tests, all passing, and runs "
+    "Monetary values are handled with exact decimal arithmetic. The program has 56 automated tests, all passing, and runs "
     "with a single command. For the demonstration, the data is fictitious and belongs to a fictional character, Rômulo. The "
     "conclusion is that suitable data structures and the separation between rules and interface make the code testable "
     "and easy to maintain, and that the reduced version meets the goal of demonstrating the system's logic, although it "
@@ -494,12 +495,14 @@ tabela(
     [
         ["RF01", "Autenticar o usuário por e-mail e senha", "Implementado (versão de demonstração)"],
         ["RF02", "Exibir o painel inicial com saldo, receitas, despesas, resultado e variação mensal", "Implementado"],
-        ["RF03", "Listar transações com situação efetivada ou pendente", "Implementado"],
+        ["RF03", "Listar, registrar, editar e excluir transações, marcadas como efetivadas ou pendentes", "Implementado"],
         ["RF04", "Calcular orçamentos mensais por categoria, com estado normal, alerta ou excedido", "Implementado"],
         ["RF05", "Exibir cartões com limite em uso e limite disponível", "Implementado"],
         ["RF06", "Registrar compra parcelada no cartão, verificando o limite", "Implementado"],
         ["RF07", "Registrar pagamento parcial ou total de uma fatura", "Implementado"],
         ["RF08", "Navegar entre meses na tela de orçamentos", "Implementado"],
+        ["RF09", "Definir o limite mensal de gasto de cada categoria de despesa", "Implementado"],
+        ["RF10", "Filtrar as transações pelo painel, por categoria e por mês", "Implementado"],
     ],
     [2.2, 9.3, 4.5],
 )
@@ -511,7 +514,7 @@ tabela(
     [
         ["RNF01", "Precisão monetária, sem erros de arredondamento de ponto flutuante", "Atendido (aritmética decimal)"],
         ["RNF02", "Execução com um único comando, a partir de um ambiente virtual", "Atendido"],
-        ["RNF03", "Testes automatizados das regras e das rotas", "Atendido (48 testes)"],
+        ["RNF03", "Testes automatizados das regras e das rotas", "Atendido (56 testes)"],
         ["RNF04", "Separação entre regras de negócio e interface", "Atendido"],
         ["RNF05", "Funcionamento sem acesso à internet", "Atendido (fontes locais; ícones não portados)"],
         ["RNF06", "Documentação do código e das instruções de execução", "Atendido"],
@@ -781,8 +784,8 @@ tabela(
         ["Faturas e limite", "4", "Distribuição de parcelas, soma do restante, compra cancelada e pagamento excedente"],
         ["Orçamento e percentuais", "6", "Limites exatos de 80% e 100%, truncamento e base zero"],
         ["Dashboard", "2", "Variação com base negativa e variação sem base"],
-        ["Rotas e operações", "10", "Login, rotas protegidas, painel, orçamento excedido, compra acima do limite, compra válida, pagamento e formatação"],
-        ["Total", "48", "Todos passam na última execução"],
+        ["Rotas e operações", "18", "Login, rotas protegidas, painel, orçamento excedido, compra acima do limite, compra válida, pagamento, formatação, edição e exclusão de transações, limite por categoria e filtros"],
+        ["Total", "56", "Todos passam na última execução"],
     ],
     [4.2, 2.6, 9.2],
 )
@@ -814,11 +817,21 @@ p(
     "usada em produção."
 )
 p(
+    "A versão publicada na internet, sem necessidade de instalação, está disponível em "
+    "https://finantrack-vi7z.onrender.com/login. O código-fonte está no repositório "
+    "https://github.com/dandarasilva/FinanTrack-Python."
+)
+p(
     "O professor pode testar o programa alterando os dados. Compras e pagamentos de fatura podem ser registrados diretamente "
     "na tela do cartão, e os valores exibidos são recalculados pelas regras descritas nas seções anteriores. Os dados iniciais "
     "do personagem Rômulo estão definidos na função criar_loja, no arquivo finantrack/dados.py, e podem ser editados para testar "
     "outros cenários, como novas transações, orçamentos e cartões. Ao reiniciar o servidor, os dados voltam ao estado inicial "
     "definido nesse arquivo."
+)
+p(
+    "Além disso, pela própria interface, é possível criar, editar e excluir movimentações, marcar cada uma como efetivada ou "
+    "pendente, alterar o limite mensal de gasto de cada categoria de despesa e clicar em uma categoria do painel para ver "
+    "apenas as movimentações dela. Na versão publicada, as alterações ficam salvas enquanto a aplicação estiver em execução."
 )
 
 # ---------------------------------------------------------------- 7 resultados
@@ -894,7 +907,7 @@ h1("8 CONSIDERAÇÕES FINAIS")
 p(
     "O trabalho identificou a lógica de programação e as estruturas de dados do sistema FinanTrack e entregou uma versão "
     "executável em Python. Foram implementadas as regras de divisão de parcelas, de datas de fatura, de limite em uso, de estado "
-    "de orçamento e de percentuais, além das telas principais, com o design do frontend original. O programa possui 48 testes "
+    "de orçamento e de percentuais, além das telas principais, com o design do frontend original. O programa possui 56 testes "
     "automatizados, que passam, e uma documentação que permite sua execução."
 )
 p(
