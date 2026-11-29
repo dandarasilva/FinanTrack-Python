@@ -1,23 +1,82 @@
 # FinanTrack (versão Python)
 
-Versão do FinanTrack em Python, com Flask. Reaproveita o design do frontend original
-(cores, tipografia, layout de menu e cartões) e porta as regras de negócio do backend.
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![Tests](https://img.shields.io/badge/testes-48%20passando-brightgreen)](#testes)
+
+Aplicação web de controle financeiro pessoal implementada em Python com Flask. Porta para Python
+o backend do FinanTrack original (C#/Java) e reaproveita o frontend original (cores, tipografia,
+layout de menu e cartões), com foco em regras de negócio testáveis e separadas da camada web.
+
+## Funcionalidades
+
+- **Dashboard** com resumo do mês e variação em relação ao período anterior
+- **Transações** com listagem e filtro por mês de referência
+- **Orçamentos** com estado por categoria (dentro do limite, em alerta ou estourado) e percentual consumido
+- **Cartões de crédito** com limite, limite em uso, datas de fechamento e vencimento de fatura
+- **Compras parceladas**, com divisão automática das parcelas por mês de fatura
+- **Pagamento de fatura** que atualiza o limite disponível do cartão
+- **Autenticação simulada** para fins de demonstração, sem cadastro de usuários
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | Python 3.11+ |
+| Framework web | Flask 3 |
+| Templates | Jinja2 |
+| Testes | pytest 8 |
+| Armazenamento | Em memória (`finantrack/dados.py`) |
+| Frontend | HTML, CSS e fontes locais (Inter), sem CDN |
+
+## Arquitetura
+
+O projeto separa regras de negócio, modelos, persistência e apresentação:
+
+```
+app.py                      Ponto de entrada (cria a aplicação e sobe o servidor)
+finantrack/
+├── __init__.py             Fábrica da aplicação (criar_app), rotas, autenticação e filtros Jinja
+├── logica.py               Regras de negócio puras, sem dependência de Flask
+├── modelos.py              Dataclasses do domínio
+├── dados.py                Repositório em memória, dados de exemplo e operações de escrita
+├── static/                 CSS, fontes e ícones
+└── templates/              Páginas Jinja2 (base, dashboard, cartões, orçamentos, transações)
+tests/
+├── test_logica.py          Testes unitários das regras de negócio
+└── test_app.py             Testes de integração das rotas Flask
+relatorio/                  Geração do relatório técnico (DOCX e PDF)
+```
+
+A função `criar_app(loja=...)` aceita um repositório injetável, o que permite usar outra
+implementação de armazenamento nos testes ou em uma futura camada de banco de dados.
 
 ## Como executar
 
 Requer Python 3.11 ou superior.
 
 ```powershell
+git clone https://github.com/dandarasilva/FinanTrack-Python.git
+cd FinanTrack-Python
+
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+
 python app.py
 ```
 
-Abra **http://localhost:5090** no navegador. Na tela de login, digite qualquer e-mail
-e qualquer senha. Não há cadastro.
+Abra **http://localhost:5090** no navegador. Na tela de login, informe qualquer e-mail e qualquer
+senha; não há cadastro.
 
-Os dados são fictícios, ficam na memória do processo e voltam ao estado inicial ao reiniciar.
+A porta pode ser alterada pela variável de ambiente `PORT`:
+
+```powershell
+$env:PORT = "8000"; python app.py
+```
+
+> A porta 5080 é evitada de propósito: é a porta do frontend .NET do projeto original, e as duas
+> versões podem rodar ao mesmo tempo.
 
 ## Testes
 
@@ -25,31 +84,29 @@ Os dados são fictícios, ficam na memória do processo e voltam ao estado inici
 pytest
 ```
 
-## Estrutura
-
-| Arquivo | Conteúdo |
-|---|---|
-| `finantrack/logica.py` | Regras de negócio: divisão de parcelas, datas de fatura, limite, estado do orçamento |
-| `finantrack/modelos.py` | Estruturas de dados (dataclasses) |
-| `finantrack/dados.py` | Armazenamento em memória, dados fictícios e operações (nova compra, pagamento) |
-| `finantrack/__init__.py` | Rotas Flask, login e formatação de moeda e datas |
-| `finantrack/templates/` | Páginas HTML (Jinja2) |
-| `finantrack/static/css/` | `app.css` e `fonts.css` vindos do frontend original; `ui.css` com o layout do porte |
-| `tests/` | Testes das regras e das rotas |
+A suíte cobre as regras de negócio (`test_logica.py`) e o comportamento das rotas, incluindo
+autenticação e operações de compra e pagamento (`test_app.py`). Resultado atual: **48 testes passando**.
 
 ## Correspondência com o projeto original
 
-| Python | Original (C#/Java) |
+| Python (`logica.py`) | Original (C#/Java) |
 |---|---|
-| `logica.dividir_parcelas` | `InstallmentSplitter.split` |
-| `logica.mes_referencia`, `data_vencimento` | `InvoiceCalendar` |
-| `logica.limite_em_uso` | `CardLimitCalculator` |
-| `logica.estado_orcamento` | `BudgetState.of` |
-| `logica.percentual_usado` | `BudgetService.toResponse` |
-| `logica.variacao_percentual` | `DashboardService.change` |
+| `dividir_parcelas` | `InstallmentSplitter.split` |
+| `mes_referencia`, `data_vencimento` | `InvoiceCalendar` |
+| `limite_em_uso` | `CardLimitCalculator` |
+| `estado_orcamento` | `BudgetState.of` |
+| `percentual_usado` | `BudgetService.toResponse` |
+| `variacao_percentual` | `DashboardService.change` |
 
-## Limitações desta versão
+## Limitações conhecidas
 
-- Sem banco de dados: os dados são perdidos ao reiniciar.
-- Sem verificação de e-mail, recuperação de senha, metas, contas recorrentes nem relatórios.
-- Ícones não foram incluídos, para o app funcionar sem internet e sem fontes externas.
+- **Sem persistência:** os dados ficam na memória do processo e voltam ao estado inicial ao reiniciar.
+- **Sem autenticação real:** o login aceita qualquer credencial, por se tratar de demonstração.
+- **Sem recursos de produção:** não há verificação de e-mail, recuperação de senha, metas, contas recorrentes nem exportação de relatórios.
+- **Ícones externos removidos:** o app roda sem internet e sem CDNs.
+- **Servidor de desenvolvimento:** `app.run(debug=True)` não deve ser usado em produção.
+
+## Documentação complementar
+
+- [`RESUMO_DO_TRABALHO.md`](RESUMO_DO_TRABALHO.md): resumo do trabalho realizado
+- [`relatorio/Relatorio_FinanTrack.pdf`](relatorio/Relatorio_FinanTrack.pdf): relatório técnico completo
