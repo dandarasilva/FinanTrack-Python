@@ -78,6 +78,19 @@ $env:PORT = "8000"; python app.py
 > A porta 5080 é evitada de propósito: é a porta do frontend .NET do projeto original, e as duas
 > versões podem rodar ao mesmo tempo.
 
+## Demonstração online
+
+A aplicação pode ser publicada no [Render](https://render.com) (plano gratuito) a partir do
+arquivo `render.yaml`, sem configuração manual:
+
+1. Crie uma conta no Render e conecte-a ao GitHub.
+2. Em **New > Blueprint**, escolha este repositório.
+3. Confirme. O Render instala as dependências e inicia a aplicação com `gunicorn`.
+
+O endereço público aparece no painel do serviço (formato `https://finantrack-xxxx.onrender.com`).
+No plano gratuito, o serviço "dorme" após ~15 minutos sem acesso, e a primeira abertura pode levar
+cerca de 30 segundos.
+
 ## Testes
 
 ```powershell

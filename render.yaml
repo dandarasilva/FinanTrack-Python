@@ -1,0 +1,12 @@
+# Deploy automático no Render (plano gratuito). Ver README, seção "Demonstração online".
+services:
+  - type: web
+    name: finantrack
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /login
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
