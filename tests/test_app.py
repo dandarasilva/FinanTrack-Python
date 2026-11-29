@@ -95,3 +95,61 @@ def test_formatacao_de_moeda():
     from finantrack import moeda
     assert moeda(Decimal("1234.5")) == "R$ 1.234,50"
     assert moeda(Decimal("-20")) == "-R$ 20,00"
+
+
+def test_nova_transacao_aparece_na_lista(loja, client):
+    entrar(client)
+    client.post("/transacoes/nova", data={
+        "descricao": "Venda de bolo", "valor": "150,00", "categoria_id": "2",
+        "data": "2026-11-20", "efetivada": "on",
+    })
+    assert any(t.descricao == "Venda de bolo" and t.valor == Decimal("150.00") for t in loja.transacoes)
+    assert b"Venda de bolo" in client.get("/transacoes").data
+
+
+def test_transacao_sem_valor_valido_mostra_erro(loja, client):
+    entrar(client)
+    antes = len(loja.transacoes)
+    resposta = client.post("/transacoes/nova", data={
+        "descricao": "Teste", "valor": "", "categoria_id": "2", "data": "2026-11-20",
+    }, follow_redirects=True)
+    assert len(loja.transacoes) == antes
+    assert "Informe um valor válido.".encode() in resposta.data
+
+
+def test_editar_e_excluir_transacao(loja, client):
+    entrar(client)
+    alvo = loja.transacoes[0]
+    client.post(f"/transacoes/{alvo.id}/editar", data={
+        "descricao": "Bolsa ajustada", "valor": "2300,00", "categoria_id": "1",
+        "data": "2026-11-05", "efetivada": "on",
+    })
+    assert alvo.descricao == "Bolsa ajustada"
+    assert alvo.valor == Decimal("2300.00")
+    client.post(f"/transacoes/{alvo.id}/excluir")
+    assert alvo not in loja.transacoes
+
+
+def test_definir_limite_cria_ou_altera_orcamento(loja, client):
+    entrar(client)
+    mes = date(2026, 11, 1)
+    client.post("/orcamentos/4/limite", data={"mes": "2026-11", "limite": "650,00"})
+    orc = next(o for o in loja.orcamentos if o.categoria_id == 4 and o.mes == mes)
+    assert orc.limite == Decimal("650.00")
+    antes = len(loja.orcamentos)
+    client.post("/orcamentos/4/limite", data={"mes": "2026-11", "limite": "700"})
+    assert len(loja.orcamentos) == antes
+    assert orc.limite == Decimal("700")
+
+
+def test_limite_de_categoria_de_receita_e_recusado(loja, client):
+    entrar(client)
+    antes = len(loja.orcamentos)
+    client.post("/orcamentos/1/limite", data={"mes": "2026-11", "limite": "100"})
+    assert len(loja.orcamentos) == antes
+
+
+def test_paginas_de_edicao_renderizam(client):
+    entrar(client)
+    assert client.get("/transacoes").status_code == 200
+    assert client.get("/orcamentos?mes=2026-11").status_code == 200

@@ -3,25 +3,95 @@
 <h1 class="ft-page-title">Transações</h1>
 <p class="muted mb-6">Movimentações efetivadas e pendentes. Pendentes ainda não entram no saldo.</p>
 
-<div class="ft-card pa-5">
-    <table class="ft-table">
-        <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Situação</th><th class="num">Valor</th></tr></thead>
-        <tbody>
-        {% for t in transacoes %}
-            {% set cat = loja.categoria(t.categoria_id) %}
-            <tr>
-                <td data-label="Data">{{ t.data|data }}</td>
-                <td data-label="Descrição">{{ t.descricao }}</td>
-                <td data-label="Categoria"><span class="ft-badge" style="border-left: 3px solid {{ cat.cor }}">{{ cat.nome }}</span></td>
-                <td data-label="Situação">
-                    {% if t.efetivada %}<span class="ft-badge ok">Efetivada</span>{% else %}<span class="ft-badge warn">Pendente</span>{% endif %}
-                </td>
-                <td class="num" data-label="Valor" style="color: {{ 'var(--mud-palette-success)' if cat.tipo == 'receita' else 'var(--mud-palette-error)' }}">
-                    {{ '+' if cat.tipo == 'receita' else '-' }}{{ t.valor|moeda }}
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+<div class="ft-row">
+    <div class="ft-col-8">
+        <div class="ft-card pa-5">
+            <table class="ft-table">
+                <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Situação</th><th class="num">Valor</th><th></th></tr></thead>
+                <tbody>
+                {% for t in transacoes %}
+                    {% set cat = loja.categoria(t.categoria_id) %}
+                    <tr>
+                        <td data-label="Data">{{ t.data|data }}</td>
+                        <td data-label="Descrição">{{ t.descricao }}</td>
+                        <td data-label="Categoria"><span class="ft-badge" style="border-left: 3px solid {{ cat.cor }}">{{ cat.nome }}</span></td>
+                        <td data-label="Situação">
+                            {% if t.efetivada %}<span class="ft-badge ok">Efetivada</span>{% else %}<span class="ft-badge warn">Pendente</span>{% endif %}
+                        </td>
+                        <td class="num" data-label="Valor" style="color: {{ 'var(--mud-palette-success)' if cat.tipo == 'receita' else 'var(--mud-palette-error)' }}">
+                            {{ '+' if cat.tipo == 'receita' else '-' }}{{ t.valor|moeda }}
+                        </td>
+                        <td class="num" data-label="Ações">
+                            <details>
+                                <summary class="ft-btn ft-btn-outline ft-btn-small" style="cursor:pointer">Editar</summary>
+                                <form method="post" action="{{ url_for('editar_transacao', transacao_id=t.id) }}" class="mt-4" style="text-align:left; min-width:240px">
+                                    <label class="ft-field">
+                                        <span class="ft-field-label">Descrição</span>
+                                        <input class="ft-input" name="descricao" maxlength="120" value="{{ t.descricao }}" required>
+                                    </label>
+                                    <label class="ft-field">
+                                        <span class="ft-field-label">Valor (R$)</span>
+                                        <input class="ft-input" name="valor" inputmode="decimal" value="{{ t.valor }}" required>
+                                    </label>
+                                    <label class="ft-field">
+                                        <span class="ft-field-label">Categoria</span>
+                                        <select class="ft-input" name="categoria_id" required>
+                                            {% for c in loja.categorias %}
+                                            <option value="{{ c.id }}" {{ 'selected' if c.id == t.categoria_id }}>{{ c.nome }} ({{ 'receita' if c.tipo == 'receita' else 'despesa' }})</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                    <label class="ft-field">
+                                        <span class="ft-field-label">Data</span>
+                                        <input class="ft-input" name="data" type="date" value="{{ t.data.isoformat() }}" required>
+                                    </label>
+                                    <label class="ft-field">
+                                        <input type="checkbox" name="efetivada" {{ 'checked' if t.efetivada }}> Efetivada
+                                    </label>
+                                    <button class="ft-btn ft-btn-primary ft-btn-small" type="submit">Salvar</button>
+                                </form>
+                                <form method="post" action="{{ url_for('excluir_transacao', transacao_id=t.id) }}" class="mt-2">
+                                    <button class="ft-btn ft-btn-outline ft-btn-small" type="submit">Excluir</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="ft-col-4">
+        <div class="ft-card pa-5">
+            <h2 class="ft-section-title">Nova transação</h2>
+            <form method="post" action="{{ url_for('nova_transacao') }}">
+                <label class="ft-field">
+                    <span class="ft-field-label">Descrição</span>
+                    <input class="ft-input" name="descricao" maxlength="120" required>
+                </label>
+                <label class="ft-field">
+                    <span class="ft-field-label">Valor (R$)</span>
+                    <input class="ft-input" name="valor" inputmode="decimal" placeholder="0,00" required>
+                </label>
+                <label class="ft-field">
+                    <span class="ft-field-label">Categoria</span>
+                    <select class="ft-input" name="categoria_id" required>
+                        {% for c in loja.categorias %}
+                        <option value="{{ c.id }}">{{ c.nome }} ({{ 'receita' if c.tipo == 'receita' else 'despesa' }})</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="ft-field">
+                    <span class="ft-field-label">Data</span>
+                    <input class="ft-input" name="data" type="date" value="{{ hoje_iso }}" required>
+                </label>
+                <label class="ft-field">
+                    <input type="checkbox" name="efetivada" checked> Efetivada
+                </label>
+                <button class="ft-btn ft-btn-primary ft-btn-block" type="submit">Registrar</button>
+            </form>
+        </div>
+    </div>
 </div>
 {% endblock %}

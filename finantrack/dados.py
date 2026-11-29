@@ -138,6 +138,59 @@ class Loja:
         self.pagamentos.append(Pagamento(cartao_id, mes, valor))
 
 
+    def _validar_categoria(self, categoria_id: int) -> Categoria:
+        try:
+            return self.categoria(categoria_id)
+        except StopIteration:
+            raise ValueError("Escolha uma categoria válida.")
+
+    def _transacao(self, transacao_id: int) -> Transacao:
+        try:
+            return next(t for t in self.transacoes if t.id == transacao_id)
+        except StopIteration:
+            raise ValueError("Transação não encontrada.")
+
+    def _validar_transacao(self, descricao: str, valor: Decimal, categoria_id: int) -> str:
+        if not descricao.strip():
+            raise ValueError("Informe a descrição da transação.")
+        if valor <= 0:
+            raise ValueError("O valor precisa ser maior que zero.")
+        self._validar_categoria(categoria_id)
+        return descricao.strip()
+
+    def adicionar_transacao(self, descricao: str, valor: Decimal, categoria_id: int,
+                            data: date, efetivada: bool) -> Transacao:
+        descricao = self._validar_transacao(descricao, valor, categoria_id)
+        transacao = Transacao(self._novo_id(), data, descricao, valor, categoria_id, efetivada)
+        self.transacoes.append(transacao)
+        return transacao
+
+    def editar_transacao(self, transacao_id: int, descricao: str, valor: Decimal,
+                         categoria_id: int, data: date, efetivada: bool) -> None:
+        descricao = self._validar_transacao(descricao, valor, categoria_id)
+        transacao = self._transacao(transacao_id)
+        transacao.descricao, transacao.valor = descricao, valor
+        transacao.categoria_id, transacao.data, transacao.efetivada = categoria_id, data, efetivada
+
+    def excluir_transacao(self, transacao_id: int) -> None:
+        transacao = self._transacao(transacao_id)
+        self.transacoes.remove(transacao)
+
+    def definir_limite(self, categoria_id: int, mes: date, limite: Decimal) -> None:
+        """Cria o orçamento do mês ou altera o limite existente."""
+        categoria = self._validar_categoria(categoria_id)
+        if categoria.tipo != "despesa":
+            raise ValueError("Orçamentos valem só para categorias de despesa.")
+        if limite <= 0:
+            raise ValueError("O limite precisa ser maior que zero.")
+        existente = next((o for o in self.orcamentos
+                          if o.categoria_id == categoria_id and o.mes == mes), None)
+        if existente:
+            existente.limite = limite
+        else:
+            self.orcamentos.append(Orcamento(self._novo_id(), categoria_id, mes, limite))
+
+
 def criar_loja(hoje: date | None = None) -> Loja:
     """Monta a loja com dados fictícios relativos ao mês atual.
 

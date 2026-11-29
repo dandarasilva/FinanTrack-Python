@@ -38,6 +38,11 @@
         <div class="muted mt-2" style="font-size:0.8125rem">
             {% if item.restante < 0 %}Excedido em {{ (-item.restante)|moeda }}{% else %}Restam {{ item.restante|moeda }}{% endif %}
         </div>
+        <form method="post" action="{{ url_for('definir_limite', categoria_id=item.categoria.id) }}" class="d-flex align-center gap-2 mt-4">
+            <input type="hidden" name="mes" value="{{ mes.strftime('%Y-%m') }}">
+            <input class="ft-input" name="limite" inputmode="decimal" value="{{ item.limite }}" aria-label="Novo limite de {{ item.categoria.nome }}" required>
+            <button class="ft-btn ft-btn-outline ft-btn-small" type="submit">Alterar limite</button>
+        </form>
     </div>
     {% endfor %}
 </div>

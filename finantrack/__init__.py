@@ -101,7 +101,8 @@ def criar_app(loja: dados.Loja | None = None) -> Flask:
     def transacoes():
         loja = _loja()
         lista = sorted(loja.transacoes, key=lambda t: t.data, reverse=True)
-        return render_template("transacoes.html", titulo="Transações", transacoes=lista, loja=loja)
+        return render_template("transacoes.html", titulo="Transações", transacoes=lista, loja=loja,
+                               hoje_iso=date.today().isoformat())
 
     @app.get("/orcamentos")
     @exige_login
@@ -168,6 +169,53 @@ def criar_app(loja: dados.Loja | None = None) -> Flask:
             flash(str(erro) if str(erro) else "Revise o pagamento.", "erro")
         return redirect(url_for("cartao", cartao_id=cartao_id))
 
+    @app.post("/transacoes/nova")
+    @exige_login
+    def nova_transacao():
+        loja = _loja()
+        try:
+            loja.adicionar_transacao(**_dados_transacao())
+            flash("Transação registrada.", "ok")
+        except ValueError as erro:
+            flash(str(erro), "erro")
+        return redirect(url_for("transacoes"))
+
+    @app.post("/transacoes/<int:transacao_id>/editar")
+    @exige_login
+    def editar_transacao(transacao_id: int):
+        loja = _loja()
+        try:
+            loja.editar_transacao(transacao_id, **_dados_transacao())
+            flash("Transação atualizada.", "ok")
+        except ValueError as erro:
+            flash(str(erro), "erro")
+        return redirect(url_for("transacoes"))
+
+    @app.post("/transacoes/<int:transacao_id>/excluir")
+    @exige_login
+    def excluir_transacao(transacao_id: int):
+        loja = _loja()
+        try:
+            loja.excluir_transacao(transacao_id)
+            flash("Transação excluída.", "ok")
+        except ValueError as erro:
+            flash(str(erro), "erro")
+        return redirect(url_for("transacoes"))
+
+    @app.post("/orcamentos/<int:categoria_id>/limite")
+    @exige_login
+    def definir_limite(categoria_id: int):
+        loja = _loja()
+        try:
+            mes = _mes_do_formulario()
+            loja.definir_limite(categoria_id, mes, _valor_do_formulario("limite"))
+            flash("Limite atualizado.", "ok")
+        except ValueError as erro:
+            flash(str(erro), "erro")
+            mes = None
+        destino = _texto_mes(mes) if mes else None
+        return redirect(url_for("orcamentos", mes=destino) if destino else url_for("orcamentos"))
+
     return app
 
 
@@ -182,6 +230,39 @@ def _cartao_ou_404(loja: dados.Loja, cartao_id: int):
         return loja.cartao(cartao_id)
     except StopIteration:
         abort(404)
+
+
+def _valor_do_formulario(campo: str) -> Decimal:
+    try:
+        return _decimal(request.form.get(campo, ""))
+    except InvalidOperation:
+        raise ValueError("Informe um valor válido.")
+
+
+def _mes_do_formulario() -> date:
+    try:
+        return date.fromisoformat((request.form.get("mes") or "")[:7] + "-01")
+    except ValueError:
+        raise ValueError("Informe um mês válido.")
+
+
+def _dados_transacao() -> dict:
+    """Campos do formulário de transação, já convertidos. Erros saem como ValueError em português."""
+    try:
+        categoria_id = int(request.form.get("categoria_id", ""))
+    except ValueError:
+        raise ValueError("Escolha uma categoria válida.")
+    try:
+        data = date.fromisoformat(request.form.get("data", ""))
+    except ValueError:
+        raise ValueError("Informe uma data válida.")
+    return {
+        "descricao": request.form.get("descricao", ""),
+        "valor": _valor_do_formulario("valor"),
+        "categoria_id": categoria_id,
+        "data": data,
+        "efetivada": request.form.get("efetivada") == "on",
+    }
 
 
 def _mes_da_url() -> date | None:
