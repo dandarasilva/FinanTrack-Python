@@ -88,8 +88,8 @@ arquivo `render.yaml`, sem configuração manual:
 3. Confirme. O Render instala as dependências e inicia a aplicação com `gunicorn`.
 
 O endereço público aparece no painel do serviço (formato `https://finantrack-xxxx.onrender.com`).
-No plano gratuito, o serviço "dorme" após ~15 minutos sem acesso, e a primeira abertura pode levar
-cerca de 30 segundos.
+No plano gratuito, o serviço "dorme" após ~15 minutos sem acesso. Para mantê-lo disponível, o
+workflow `.github/workflows/keep-alive.yml` acessa a aplicação a cada 10 minutos pelo GitHub Actions.
 
 ## Testes
 
