@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Configuração local da IDE e repositório aninhado que não faz parte do projeto
+.idea/
+FinanTrackPy/
+
+# Arquivos temporários da geração do relatório (o DOCX e o PDF continuam versionados)
+relatorio/*.html
+relatorio/*.titulos.json
+relatorio/paginas*.json
+relatorio/*.png
+relatorio/img_*

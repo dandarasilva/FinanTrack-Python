@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="ft-page-title">Cartões</h1>
+<p class="muted mb-6">Limite em uso considera o que falta pagar em todas as faturas, inclusive parcelas futuras.</p>
+
+<div class="ft-cards-list">
+    {% for c in loja.cartoes %}
+    {% set em_uso = loja.limite_em_uso(c) %}
+    {% set pct = (em_uso * 100 / c.limite)|round(2) if c.limite else 0 %}
+    <a class="ft-card ft-link-card pa-5" href="{{ url_for('cartao', cartao_id=c.id) }}">
+        <div class="d-flex justify-space-between align-center mb-4">
+            <strong>{{ c.apelido }}</strong>
+            <span class="muted">{{ c.bandeira }} final {{ c.final }}</span>
+        </div>
+        <div class="ft-progress {{ 'warn' if pct >= 80 else '' }}"><span style="width: {{ [pct, 100]|min }}%"></span></div>
+        <div class="d-flex justify-space-between mt-2" style="font-size:0.875rem">
+            <span>{{ em_uso|moeda }} em uso</span>
+            <span class="muted">limite {{ c.limite|moeda }}</span>
+        </div>
+        <div class="muted mt-2" style="font-size:0.8125rem">Fecha dia {{ c.fechamento }} · vence dia {{ c.vencimento }}</div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

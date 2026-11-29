@@ -1,0 +1,677 @@
+/* Identidade visual do FinanTrack. As cores vêm do MudTheme (Theme/FinanTrackTheme.cs). */
+
+html, body {
+    font-family: Inter, sans-serif;
+    background-color: var(--mud-palette-background, #10111B);
+}
+
+.ft-boot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    color: var(--mud-palette-text-secondary);
+}
+
+/* O foco programático do título é para leitores de tela; não precisa de contorno. */
+h1:focus {
+    outline: none;
+}
+
+/* Marca */
+.ft-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ft-brand-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: #F5F5FA;
+    background: linear-gradient(135deg, #7C4DFF, #B14DDB);
+}
+
+/* Sidebar */
+.ft-drawer {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px 14px 14px;
+}
+
+.ft-drawer-nav {
+    flex: 1;
+    margin-top: 24px;
+    overflow-y: auto;
+}
+
+.ft-drawer .mud-nav-link {
+    border-radius: 10px;
+    margin-bottom: 4px;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.ft-drawer .mud-nav-link.active {
+    color: var(--mud-palette-text-primary);
+    background-color: rgba(124, 77, 255, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(124, 77, 255, 0.55);
+}
+
+.ft-drawer .mud-nav-link.active .mud-nav-link-icon {
+    color: var(--mud-palette-tertiary);
+}
+
+.ft-drawer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 8px 0;
+    border-top: 1px solid rgba(166, 168, 188, 0.14);
+}
+
+.ft-drawer-user {
+    min-width: 0;
+}
+
+.ft-ellipsis {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Pesquisa global */
+.ft-search-result {
+    min-width: 0;
+}
+
+/* Central de notificações */
+.ft-notifications {
+    width: min(380px, calc(100vw - 32px));
+}
+
+.ft-notifications-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+}
+
+.ft-notifications-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.ft-notification {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    border-left: 3px solid transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: transparent;
+}
+
+.ft-notification.unread {
+    border-left-color: var(--mud-palette-primary);
+    background: var(--mud-palette-action-default-hover);
+    cursor: pointer;
+}
+
+.ft-notification.unread:hover:not(:disabled) {
+    background: var(--mud-palette-action-default-hover);
+    border-left-color: var(--mud-palette-primary-lighten);
+    filter: brightness(1.15);
+}
+
+.ft-notification:disabled {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+.ft-notification:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+}
+
+.ft-notification-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.ft-notification-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.ft-notification-message {
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+
+.ft-notification-date {
+    font-size: 0.75rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+/* Telas de acesso */
+.ft-auth-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px 16px;
+    background: radial-gradient(circle at top, rgba(124, 77, 255, 0.16), transparent 55%), var(--mud-palette-background);
+}
+
+.ft-auth-column {
+    width: 100%;
+    max-width: 420px;
+}
+
+/* Campos com título acima */
+.ft-field {
+    display: block;
+}
+
+.ft-field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--mud-palette-text-primary);
+}
+
+/* O navegador pinta campos preenchidos automaticamente com fundo próprio e cantos retos. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--mud-palette-surface) inset !important;
+    box-shadow: 0 0 0 1000px var(--mud-palette-surface) inset !important;
+    -webkit-text-fill-color: var(--mud-palette-text-primary) !important;
+    caret-color: var(--mud-palette-text-primary);
+    border-radius: 10px !important;
+    transition: background-color 86400s ease-out 0s;
+}
+
+/* Categorias */
+.ft-category-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: var(--mud-palette-background-gray);
+    transition: box-shadow 150ms ease;
+}
+
+.ft-category-row:hover {
+    box-shadow: inset 0 0 0 1px rgba(124, 77, 255, 0.45);
+}
+
+.ft-category-row.archived {
+    opacity: 0.6;
+}
+
+.ft-category-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+}
+
+.ft-category-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.ft-option-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ft-icon-option,
+.ft-color-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: var(--mud-palette-text-secondary);
+    cursor: pointer;
+    transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.ft-icon-option {
+    background-color: var(--mud-palette-background-gray);
+}
+
+.ft-icon-option:hover,
+.ft-color-option:hover {
+    transform: translateY(-1px);
+}
+
+.ft-icon-option.selected {
+    color: var(--mud-palette-text-primary);
+    border-color: var(--mud-palette-primary);
+}
+
+.ft-color-option.selected {
+    border-color: var(--mud-palette-text-primary);
+}
+
+.ft-icon-option:focus-visible,
+.ft-color-option:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+/* Transações */
+.ft-category-icon.small {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+}
+
+.ft-tx-category-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ft-amount-income {
+    color: var(--mud-palette-success);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ft-amount-expense {
+    color: var(--mud-palette-error);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Dashboard */
+.ft-period-selector {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 220px;
+}
+
+.ft-stat {
+    height: 100%;
+}
+
+.ft-stat-value {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ft-stat-change {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 0.8125rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.ft-stat-change strong {
+    color: var(--mud-palette-text-primary);
+    font-weight: 600;
+}
+
+.ft-chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    padding: 16px;
+    text-align: center;
+    color: var(--mud-palette-text-secondary);
+}
+
+.ft-chart-empty.small {
+    min-height: 100px;
+}
+
+.ft-chart svg text {
+    fill: var(--mud-palette-text-secondary);
+}
+
+/*
+ * O SVG do MudChart desenha numa área fixa de 700x350 e é reduzido para caber na tela.
+ * Em telas estreitas a fonte interna cresce na mesma proporção (o texto continua legível)
+ * e a altura segue o desenho, sem a faixa vazia dos 300px fixos.
+ */
+@media (max-width: 720px) {
+    .ft-chart .mud-chart {
+        height: auto !important;
+    }
+
+    .ft-chart svg {
+        height: auto;
+        aspect-ratio: 2 / 1;
+    }
+
+    .ft-chart svg text {
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ft-chart svg text {
+        font-size: 22px;
+    }
+}
+
+.ft-chart-table {
+    max-height: 300px;
+    overflow: auto;
+}
+
+.ft-donut {
+    display: flex;
+    justify-content: center;
+}
+
+.ft-legend {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ft-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 0.8125rem;
+}
+
+.ft-legend-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.ft-legend-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ft-legend-value {
+    white-space: nowrap;
+}
+
+.ft-legend-percent {
+    width: 48px;
+    text-align: right;
+    color: var(--mud-palette-text-secondary);
+}
+
+.ft-recent-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(166, 168, 188, 0.10);
+}
+
+/* Orçamentos */
+.ft-month-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ft-month-label {
+    min-width: 200px;
+    text-align: center;
+}
+
+.ft-budget-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8125rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+/* Metas */
+.ft-history {
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+/* Cartões */
+.ft-credit-card.archived {
+    opacity: 0.6;
+}
+
+.ft-text-right {
+    text-align: right;
+}
+
+.ft-invoice-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(166, 168, 188, 0.10);
+}
+
+.ft-invoice-row:first-child {
+    border-top: 0;
+}
+
+.ft-invoice-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ft-canceled {
+    opacity: 0.55;
+}
+
+/* Configurações */
+.ft-settings-section {
+    max-width: 480px;
+}
+
+/* Tabelas */
+.ft-grid {
+    background-color: transparent;
+}
+
+/*
+ * Em telas estreitas a tabela vira lista empilhada: rótulo à esquerda, valor à direita.
+ * Textos longos quebram linha em vez de empurrar o valor para fora, e vários botões de
+ * ação ficam juntos à direita. As classes mud-xs-table/mud-sm-table existem em qualquer
+ * largura; os limites abaixo são os do MudBlazor.
+ */
+@media (max-width: 600px) {
+    .mud-xs-table .mud-table-cell {
+        justify-content: flex-end;
+        gap: 4px 16px;
+    }
+
+    .mud-xs-table .mud-table-cell::before {
+        margin-right: auto;
+    }
+
+    .mud-xs-table .mud-table-cell > * {
+        min-width: 0;
+        text-align: end;
+    }
+}
+
+@media (max-width: 960px) {
+    .mud-sm-table .mud-table-cell {
+        justify-content: flex-end;
+        gap: 4px 16px;
+    }
+
+    .mud-sm-table .mud-table-cell::before {
+        margin-right: auto;
+    }
+
+    .mud-sm-table .mud-table-cell > * {
+        min-width: 0;
+        text-align: end;
+    }
+}
+
+/* Relatórios rolam para o lado em telas estreitas; datas e valores não quebram linha. */
+.ft-report-table .mud-table-cell {
+    white-space: nowrap;
+}
+
+/*
+ * Formulários em diálogo ocupam a tela inteira no smartphone (as mesmas regras do
+ * mud-dialog-fullscreen); confirmações (message box) continuam como janela.
+ */
+@media (max-width: 600px) {
+    .mud-dialog.mud-dialog-width-full:not(.mud-message-box) {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        max-width: 100%;
+        max-height: none;
+        border-radius: 0;
+        overflow-y: hidden;
+    }
+}
+
+/* Barra superior */
+.ft-avatar-button {
+    display: flex;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+
+.ft-avatar-button:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.ft-search {
+    max-width: 480px;
+}
+
+/* Em ~600px a barra fica sem folga: a busca encolhe, a marca não. */
+.ft-appbar-brand {
+    flex-shrink: 0;
+}
+
+.ft-appbar-search {
+    min-width: 0;
+    margin-left: 16px;
+}
+
+.ft-appbar-search .mud-autocomplete {
+    min-width: 0;
+}
+
+/* Cards: nenhum é clicável como um todo, então não reagem ao hover (os botões dentro deles reagem). */
+.ft-card {
+    border: 1px solid rgba(166, 168, 188, 0.10);
+    border-radius: 16px;
+    background-color: var(--mud-palette-surface);
+}
+
+.ft-status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.ft-status-dot.up {
+    background-color: var(--mud-palette-success);
+    box-shadow: 0 0 10px rgba(32, 201, 151, 0.7);
+}
+
+.ft-status-dot.down {
+    background-color: var(--mud-palette-error);
+}
+
+/* Erro do Blazor */
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 2000;
+    padding: 12px 20px;
+    color: #10111B;
+    background: #FFB547;
+}
+
+#blazor-error-ui .reload {
+    margin-left: 12px;
+    font-weight: 600;
+    color: inherit;
+}
+
+/*
+ * Foco por teclado: o padrão do MudBlazor é só um fundo um pouco mais claro, quase
+ * invisível no tema escuro. :focus-visible não aparece no clique com mouse ou toque.
+ */
+.mud-button-root:focus-visible,
+.mud-nav-link:focus-visible,
+.mud-link:focus-visible,
+.mud-tab:focus-visible,
+.mud-chip:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+/* Itens do menu lateral ocupam a largura toda: o anel fica por dentro. */
+.mud-nav-link:focus-visible {
+    outline-offset: -2px;
+}
+
+/* Quem pediu menos movimento ao sistema não vê deslocamentos nem transições. */
+@media (prefers-reduced-motion: reduce) {
+    .ft-icon-option,
+    .ft-color-option {
+        transition: none;
+    }
+
+    .ft-icon-option:hover,
+    .ft-color-option:hover {
+        transform: none;
+    }
+}

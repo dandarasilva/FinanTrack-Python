@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="ft-page-title">Transações</h1>
+<p class="muted mb-6">Movimentações efetivadas e pendentes. Pendentes ainda não entram no saldo.</p>
+
+<div class="ft-card pa-5">
+    <table class="ft-table">
+        <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Situação</th><th class="num">Valor</th></tr></thead>
+        <tbody>
+        {% for t in transacoes %}
+            {% set cat = loja.categoria(t.categoria_id) %}
+            <tr>
+                <td data-label="Data">{{ t.data|data }}</td>
+                <td data-label="Descrição">{{ t.descricao }}</td>
+                <td data-label="Categoria"><span class="ft-badge" style="border-left: 3px solid {{ cat.cor }}">{{ cat.nome }}</span></td>
+                <td data-label="Situação">
+                    {% if t.efetivada %}<span class="ft-badge ok">Efetivada</span>{% else %}<span class="ft-badge warn">Pendente</span>{% endif %}
+                </td>
+                <td class="num" data-label="Valor" style="color: {{ 'var(--mud-palette-success)' if cat.tipo == 'receita' else 'var(--mud-palette-error)' }}">
+                    {{ '+' if cat.tipo == 'receita' else '-' }}{{ t.valor|moeda }}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

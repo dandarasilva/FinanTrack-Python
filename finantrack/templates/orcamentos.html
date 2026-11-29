@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="d-flex justify-space-between align-center flex-wrap gap-2 mb-6">
+    <h1 class="ft-page-title" style="margin:0">Orçamentos</h1>
+    <div class="d-flex align-center gap-2">
+        <a class="ft-btn ft-btn-outline ft-btn-small" href="{{ url_for('orcamentos', mes=mes_anterior) }}" aria-label="Mês anterior">‹</a>
+        <span style="min-width:200px; text-align:center">{{ mes|mes_nome }}</span>
+        <a class="ft-btn ft-btn-outline ft-btn-small" href="{{ url_for('orcamentos', mes=mes_seguinte) }}" aria-label="Próximo mês">›</a>
+    </div>
+</div>
+
+<div class="ft-card pa-5 mb-4 d-flex justify-space-between flex-wrap gap-4">
+    <div>
+        <div class="muted" style="font-size:0.875rem">Utilizado no mês</div>
+        <div style="font-size:1.25rem">{{ total_usado|moeda }}</div>
+    </div>
+    <div>
+        <div class="muted" style="font-size:0.875rem">Limite total</div>
+        <div style="font-size:1.25rem">{{ total_limite|moeda }}</div>
+    </div>
+</div>
+
+{% if itens %}
+<div class="ft-row">
+    {% for item in itens %}
+    <div class="ft-col-half ft-card pa-4">
+        <div class="d-flex align-center gap-3 mb-4">
+            <span class="ft-badge" style="border-left: 3px solid {{ item.categoria.cor }}">{{ item.categoria.nome }}</span>
+            <span class="ft-badge {{ 'ok' if item.estado.name == 'NORMAL' else ('warn' if item.estado.name == 'ALERTA' else 'err') }}" style="margin-left:auto">{{ item.estado.value }}</span>
+        </div>
+        <div class="ft-progress {{ 'warn' if item.estado.name == 'ALERTA' else ('err' if item.estado.name == 'EXCEDIDO' else '') }}">
+            <span style="width: {{ [item.percentual, 100]|min }}%"></span>
+        </div>
+        <div class="d-flex justify-space-between mt-2" style="font-size:0.875rem">
+            <span>{{ item.usado|moeda }} de {{ item.limite|moeda }}</span>
+            <span class="muted">{{ item.percentual }}%</span>
+        </div>
+        <div class="muted mt-2" style="font-size:0.8125rem">
+            {% if item.restante < 0 %}Excedido em {{ (-item.restante)|moeda }}{% else %}Restam {{ item.restante|moeda }}{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="ft-card pa-8" style="text-align:center">
+    <p>Nenhum orçamento em {{ mes|mes_nome }}.</p>
+</div>
+{% endif %}
+{% endblock %}

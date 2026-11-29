@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="ft-page-title">Dashboard</h1>
+<p class="muted mb-6">Olá, {{ session.usuario.nome.split()[0] }}. Controle suas finanças. Conquiste seus objetivos.</p>
+
+<div class="ft-row mb-6">
+    <div class="ft-col card-stat ft-card pa-5">
+        <div class="ft-stat-label">Saldo total</div>
+        <div class="ft-stat-value {{ 'negative' if resumo.saldo < 0 }}">{{ resumo.saldo|moeda }}</div>
+        <div class="muted" style="font-size:0.8125rem">Contas ativas, valores efetivados</div>
+    </div>
+    {% for titulo, valor, variacao, ruim_se_subir in [
+        ('Receitas', resumo.receitas, resumo.var_receitas, false),
+        ('Despesas', resumo.despesas, resumo.var_despesas, true),
+        ('Resultado', resumo.resultado, resumo.var_resultado, false)] %}
+    <div class="ft-col ft-card pa-5">
+        <div class="ft-stat-label">{{ titulo }}</div>
+        <div class="ft-stat-value {{ 'negative' if valor < 0 }}">{{ valor|moeda }}</div>
+        <div class="muted" style="font-size:0.8125rem">
+            {% if variacao is none %}
+                Sem base no mês anterior
+            {% else %}
+                {% set subiu = variacao > 0 %}
+                {% set bom = (not subiu) if ruim_se_subir else subiu %}
+                <span class="ft-badge {{ 'ok' if bom else 'err' }}">{{ '+' if subiu else '' }}{{ variacao }}%</span> vs. mês anterior
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="ft-row mb-6">
+    <div class="ft-col-8 ft-card pa-5">
+        <h2 class="ft-section-title">Gastos por categoria</h2>
+        {% if gastos %}
+            {% for categoria, valor, percentual in gastos %}
+            <div class="ft-bar-row">
+                <span class="ft-bar-name" title="{{ categoria.nome }}">{{ categoria.nome }}</span>
+                <div class="ft-progress"><span style="width: {{ percentual }}%; background: {{ categoria.cor }}"></span></div>
+                <span class="ft-bar-value">{{ valor|moeda }} <span class="muted">({{ percentual }}%)</span></span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">Nenhuma despesa efetivada neste mês.</p>
+        {% endif %}
+    </div>
+
+    <div class="ft-col-4 ft-card pa-5">
+        <h2 class="ft-section-title">Orçamentos do mês</h2>
+        {% if orcamentos %}
+            {% for item in orcamentos %}
+            <div class="mb-4">
+                <div class="d-flex justify-space-between gap-2">
+                    <span>{{ item.categoria.nome }}</span>
+                    <span class="muted" style="font-size:0.8125rem">{{ item.percentual }}%</span>
+                </div>
+                <div class="ft-progress {{ 'warn' if item.estado.name == 'ALERTA' else ('err' if item.estado.name == 'EXCEDIDO' else '') }}">
+                    <span style="width: {{ [item.percentual, 100]|min }}%"></span>
+                </div>
+                <div class="muted" style="font-size:0.75rem">{{ item.estado.value }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">Nenhum orçamento definido para este mês.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="ft-card pa-5">
+    <div class="d-flex justify-space-between align-center mb-4">
+        <h2 class="ft-section-title" style="margin:0">Últimas movimentações</h2>
+        <a href="{{ url_for('transacoes') }}">Ver todas</a>
+    </div>
+    <table class="ft-table">
+        <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th></tr></thead>
+        <tbody>
+        {% for t in recentes %}
+            {% set receita = loja.categoria(t.categoria_id).tipo == 'receita' %}
+            <tr>
+                <td data-label="Data">{{ t.data|data }}</td>
+                <td data-label="Descrição">{{ t.descricao }} {% if not t.efetivada %}<span class="ft-badge">pendente</span>{% endif %}</td>
+                <td data-label="Categoria"><span class="ft-badge">{{ loja.categoria(t.categoria_id).nome }}</span></td>
+                <td class="num" data-label="Valor" style="color: {{ 'var(--mud-palette-success)' if receita else 'var(--mud-palette-error)' }}">
+                    {{ '+' if receita else '-' }}{{ t.valor|moeda }}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="muted">Nenhuma movimentação neste mês.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titulo }} | FinanTrack</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui.css') }}">
+</head>
+<body>
+{% macro marca() -%}
+<div class="ft-brand">
+    <span class="ft-brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8M20 12a8 8 0 0 1-13.7 5.6L4 16"/><path d="M20 3v5h-5M4 21v-5h5"/></svg>
+    </span>
+    <span class="ft-brand-name">FinanTrack</span>
+</div>
+{%- endmacro %}
+
+{% if session.usuario %}
+<div class="ft-shell">
+    <aside class="ft-drawer">
+        <div class="px-2">{{ marca() }}</div>
+        <nav class="ft-drawer-nav ft-nav">
+            {% for href, rotulo in menu %}
+                {% set ativo = request.path == href or (href != '/' and request.path.startswith(href)) %}
+                <a class="ft-nav-link{% if ativo %} active{% endif %}" href="{{ href }}"{% if ativo %} aria-current="page"{% endif %}>{{ rotulo }}</a>
+            {% endfor %}
+        </nav>
+        <div class="ft-drawer-footer">
+            <div class="ft-drawer-user">
+                <div class="ft-ellipsis">{{ session.usuario.nome }}</div>
+                <div class="ft-ellipsis muted" style="font-size:0.75rem">{{ session.usuario.email }}</div>
+            </div>
+            <a class="muted" href="{{ url_for('sair') }}" aria-label="Sair">Sair</a>
+        </div>
+    </aside>
+
+    <div class="ft-main">
+        <header class="ft-appbar">
+            <span class="ft-avatar" title="{{ session.usuario.nome }}">{{ session.usuario.nome[:1].upper() }}</span>
+        </header>
+        <main class="ft-container">
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% for categoria, texto in mensagens %}
+                    <div class="ft-alert {{ 'ok' if categoria == 'ok' else 'erro' }}" role="status">{{ texto }}</div>
+                {% endfor %}
+            {% endwith %}
+            {% block conteudo %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% else %}
+<div class="ft-auth-page">
+    <div class="ft-auth-column">
+        <div class="d-flex flex-column align-center mb-6">
+            {{ marca() }}
+            <p class="muted mt-2">Controle suas finanças. Conquiste seus objetivos.</p>
+        </div>
+        <div class="ft-card">
+            {% block conteudo_publico %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<a href="{{ url_for('cartoes') }}" class="mb-2" style="display:inline-block">‹ Cartões</a>
+
+<div class="d-flex justify-space-between align-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="ft-page-title" style="margin-bottom:0">{{ cartao.apelido }}</h1>
+        <div class="muted" style="font-size:0.875rem">{{ cartao.bandeira }} final {{ cartao.final }} · fecha dia {{ cartao.fechamento }} · vence dia {{ cartao.vencimento }}</div>
+    </div>
+</div>
+
+<div class="ft-card pa-5 mb-4">
+    <div class="d-flex justify-space-between flex-wrap gap-4 mb-4">
+        <div><div class="muted" style="font-size:0.875rem">Em uso</div><div style="font-size:1.25rem">{{ em_uso|moeda }}</div></div>
+        <div><div class="muted" style="font-size:0.875rem">Disponível</div><div style="font-size:1.25rem; color: var(--mud-palette-success)">{{ disponivel|moeda }}</div></div>
+        <div><div class="muted" style="font-size:0.875rem">Limite</div><div style="font-size:1.25rem">{{ cartao.limite|moeda }}</div></div>
+    </div>
+    <div class="ft-progress {{ 'warn' if percentual >= 80 else '' }}"><span style="width: {{ [percentual, 100]|min }}%"></span></div>
+</div>
+
+<div class="ft-row">
+    <div class="ft-col-8">
+        <div class="ft-card pa-5 mb-4">
+            <h2 class="ft-section-title">Faturas</h2>
+            {% if faturas %}
+            <table class="ft-table">
+                <thead><tr><th>Mês</th><th>Vencimento</th><th>Situação</th><th class="num">Total</th><th class="num">Restante</th><th></th></tr></thead>
+                <tbody>
+                {% for f in faturas %}
+                    {% set st = f.status(hoje) %}
+                    <tr>
+                        <td class="nowrap" data-label="Mês">{{ f.mes|mes_nome }}</td>
+                        <td data-label="Vencimento">{{ f.vencimento|data }}</td>
+                        <td data-label="Situação"><span class="ft-badge {{ 'ok' if st == 'Paga' else ('err' if st == 'Vencida' else '') }}">{{ st }}</span></td>
+                        <td class="num" data-label="Total">{{ f.total|moeda }}</td>
+                        <td class="num" data-label="Restante">{{ f.restante|moeda }}</td>
+                        <td class="num">
+                            {% if f.restante > 0 %}
+                            <form method="post" action="{{ url_for('pagar', cartao_id=cartao.id) }}" style="display:inline">
+                                <input type="hidden" name="mes" value="{{ f.mes.isoformat() }}">
+                                <input type="hidden" name="valor" value="{{ f.restante }}">
+                                <button class="ft-btn ft-btn-outline ft-btn-small" type="submit">Pagar {{ f.restante|moeda }}</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="muted">Nenhuma fatura ainda. Elas surgem com a primeira compra.</p>
+            {% endif %}
+        </div>
+
+        <div class="ft-card pa-5">
+            <h2 class="ft-section-title">Compras</h2>
+            {% if compras %}
+            <table class="ft-table">
+                <thead><tr><th>Data</th><th>Descrição</th><th>Parcelas</th><th class="num">Total</th></tr></thead>
+                <tbody>
+                {% for c in compras %}
+                    <tr>
+                        <td data-label="Data">{{ c.data|data }}</td>
+                        <td data-label="Descrição">{{ c.descricao }}</td>
+                        <td data-label="Parcelas">{{ 'à vista' if c.parcelas == 1 else c.parcelas ~ 'x' }}</td>
+                        <td class="num" data-label="Total">{{ c.total|moeda }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="muted">Nenhuma compra registrada.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="ft-col-4">
+        <div class="ft-card pa-5">
+            <h2 class="ft-section-title">Nova compra</h2>
+            <form method="post" action="{{ url_for('nova_compra', cartao_id=cartao.id) }}">
+                <label class="ft-field">
+                    <span class="ft-field-label">Descrição</span>
+                    <input class="ft-input" name="descricao" maxlength="120" required>
+                </label>
+                <label class="ft-field">
+                    <span class="ft-field-label">Valor total (R$)</span>
+                    <input class="ft-input" name="valor" inputmode="decimal" placeholder="0,00" required>
+                </label>
+                <label class="ft-field">
+                    <span class="ft-field-label">Parcelas</span>
+                    <input class="ft-input" name="parcelas" type="number" min="1" max="24" value="1" required>
+                </label>
+                <label class="ft-field">
+                    <span class="ft-field-label">Data da compra</span>
+                    <input class="ft-input" name="data" type="date" value="{{ hoje_iso }}" required>
+                </label>
+                <button class="ft-btn ft-btn-primary ft-btn-block" type="submit">Registrar compra</button>
+            </form>
+            <p class="muted mt-4" style="font-size:0.8125rem; margin-top:12px">
+                Compras até o dia de fechamento entram na fatura do mês. Depois, na seguinte.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block conteudo_publico %}
+<h1 class="ft-section-title" style="font-size:1.4rem; margin-bottom:16px">Entrar</h1>
+
+{% if erro %}
+    <div class="ft-alert erro" role="alert">{{ erro }}</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('login', proxima=request.args.get('proxima')) }}" novalidate>
+    <label class="ft-field">
+        <span class="ft-field-label">E-mail</span>
+        <input class="ft-input" type="email" name="email" value="{{ email }}" autocomplete="username" required>
+    </label>
+    <label class="ft-field">
+        <span class="ft-field-label">Senha</span>
+        <input class="ft-input" type="password" name="senha" autocomplete="current-password" required>
+    </label>
+    <button class="ft-btn ft-btn-primary ft-btn-block" type="submit">ENTRAR</button>
+</form>
+
+<p class="muted mt-4" style="font-size:0.8125rem; margin-top:16px">
+    Versão de demonstração: digite qualquer e-mail e qualquer senha. Nenhum cadastro é necessário.
+</p>
+{% endblock %}
